@@ -1,0 +1,19 @@
+[project]
+name = "bikesharing-api"
+version = "0.1.0"
+description = "Bikesharing REST backend"
+authors = [
+    {name = "Your Name",email = "you@example.com"}
+]
+requires-python = ">=3.13"
+dependencies = [
+    "django (>=6.1.3,<7.0.0)"
+]
+
+#important because Backend is a Django Framework and not a libary for PyPI.
+[tool.poetry] 
+package-mode = false
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
