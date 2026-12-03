@@ -41,4 +41,6 @@ urlpatterns = [
     path('redoc/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
 
     path('schema/', schemas.get_schema_view(title='Bike Sharing API')),
+
+    path('api/v1/bikes/', include('bikes.urls')),
 ]
