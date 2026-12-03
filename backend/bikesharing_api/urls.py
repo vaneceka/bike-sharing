@@ -35,7 +35,7 @@ schema_view = get_schema_view (
 
 urlpatterns = [
     path('admin-uC45f5/', admin.site.urls),
-
+    path('api-auth/', include('rest_framework.urls')), #session based auth for browsable API
     path('swagger.<format>/', schema_view.without_ui(cache_timeout=0), name='schema-json'),
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
     path('redoc/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
@@ -43,4 +43,6 @@ urlpatterns = [
     path('schema/', schemas.get_schema_view(title='Bike Sharing API')),
 
     path('api/v1/bikes/', include('bikes.urls')),
+    path('api/v1/auth/', include('dj_rest_auth.urls')), #token based auth for the REST API (frontends)
+    path('api/v1/auth/registration/', include('dj_rest_auth.registration.urls')), #to create new accounts
 ]
