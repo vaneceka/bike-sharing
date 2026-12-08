@@ -40,7 +40,7 @@ export default function Home() {
 
   return (
     <main className="flex-1">
-      {user.isStaff && (
+      {user.is_staff && (
         <div className="w-full max-w-4xl mx-auto px-4 pt-4 flex justify-end">
           <a href={DJANGO_ADMIN_URL} className="btn">
             Django admin
