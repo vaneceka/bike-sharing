@@ -42,6 +42,11 @@ class BikeRent(generics.GenericAPIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
+        if request.data != {}:
+            return Response(
+                {"detail": "Request body must be empty."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
         bike = self.get_object()
 
         updated = Bike.objects.filter(
@@ -74,6 +79,12 @@ class BikeReturn(generics.GenericAPIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, *args, **kwargs):
+        if request.data != {}:
+            return Response(
+                {"detail": "Request body must be empty."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        
         bike = self.get_object()
 
         if bike.is_available:
