@@ -103,7 +103,7 @@ export default function RentalPanel() {
         </div>
       )}
 
-      /** FORM VISIBLE ONLY BY ADMIN/STAFF */
+      {/* FORM VISIBLE ONLY BY ADMIN/STAFF */}
       {isStaff && (
         <form
           onSubmit={createBike}
@@ -180,7 +180,7 @@ export default function RentalPanel() {
                   
                   <td className="flex gap-2">
                     
-                    /** RENT BIKE BUTTON  */
+                    {/* RENT BIKE BUTTON  */}
                     {bike.is_available && (
                       <button
                         type="button"
@@ -197,8 +197,9 @@ export default function RentalPanel() {
                         Rent
                       </button>
                     )}
+                     {/* RETURN RENTED BIKE BUTTON  */}
                     {!bike.is_available && (mine || isStaff) && (
-                      /** RETURN RENTED BIKE BUTTON  */
+                    
                       <button
                         type="button"
                         className="btn btn-sm"
@@ -215,9 +216,11 @@ export default function RentalPanel() {
                       </button>
                     )}
                     
-                    /** CHECK FOR IS STAFF AND BIKE IS AVAILABLE BECAUSE RENTED BIKES CANNOT BE DELETED */
+                    
+                    {/* CHECK FOR IS STAFF AND BIKE IS AVAILABLE BECAUSE RENTED BIKES CANNOT BE DELETED */}
+                    {/*  DELETE BIKE BUTTON  */}
                     {isStaff && bike.is_available && (
-                      /** DELETE BIKE BUTTON  */
+                       
                       <button
                         type="button"
                         className="btn btn-sm btn-error btn-outline"
@@ -235,7 +238,7 @@ export default function RentalPanel() {
         </table>
       </div>
 
-      /** DELETE MODAL CONFIRMATION */
+      {/*  DELETE MODAL CONFIRMATION */}
       {toDelete && (
         <div className="modal modal-open" role="dialog" aria-modal="true">
           <div className="modal-box">
