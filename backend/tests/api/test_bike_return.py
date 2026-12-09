@@ -171,7 +171,7 @@ def test_return_bike_state_changed(api_client, user, bike):
 
     api_client.force_authenticate(user=user)
 
-    with patch("bikes.views.Bike.objects.filter") as mock_filter:
+    with patch("bikes.services.Bike.objects.filter") as mock_filter:
         mock_filter.return_value.update.return_value = 0
 
         response = api_client.post(

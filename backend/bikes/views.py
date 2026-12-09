@@ -1,11 +1,19 @@
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
-from django.utils import timezone
 
 from .models import Bike
 from .serializers import BikeSerializer
 
+from .services import (
+    rent_bike,
+    return_bike,
+    BikeAlreadyRentedError,
+    RentalLimitReachedError,
+    BikeNotRentedError,
+    BikeReturnForbiddenError,
+    BikeStateChangedError,
+)
 
 class BikeListCreate(generics.ListCreateAPIView):
     queryset = Bike.objects.all()
@@ -36,6 +44,8 @@ class BikeDelete(generics.DestroyAPIView):
         return super().destroy(request, *args, **kwargs)
 
 
+
+
 class BikeRent(generics.GenericAPIView):
     queryset = Bike.objects.all()
     serializer_class = BikeSerializer
@@ -47,25 +57,17 @@ class BikeRent(generics.GenericAPIView):
                 {"detail": "Request body must be empty."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+
         bike = self.get_object()
 
-        updated = Bike.objects.filter(
-            pk=bike.pk,
-            is_available=True,
-            rented_by__isnull=True,
-        ).update(
-            is_available=False,
-            rented_by=request.user,
-            updated_at=timezone.now(),
-        )
+        try:
+            bike = rent_bike(bike, request.user)
 
-        if updated == 0:
+        except (BikeAlreadyRentedError, RentalLimitReachedError) as error:
             return Response(
-                {"detail": "Bike is already rented."},
+                {"detail": str(error)},
                 status=status.HTTP_409_CONFLICT,
             )
-
-        bike.refresh_from_db()
 
         return Response(
             self.get_serializer(bike).data,
@@ -84,38 +86,23 @@ class BikeReturn(generics.GenericAPIView):
                 {"detail": "Request body must be empty."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        
+
         bike = self.get_object()
 
-        if bike.is_available:
-            return Response(
-                {"detail": "Bike is not rented."},
-                status=status.HTTP_409_CONFLICT,
-            )
+        try:
+            bike = return_bike(bike, request.user)
 
-        if bike.rented_by_id != request.user.pk and not request.user.is_staff:
+        except BikeReturnForbiddenError as error:
             return Response(
-                {"detail": "You cannot return this bike."},
+                {"detail": str(error)},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
-        updated = Bike.objects.filter(
-            pk=bike.pk,
-            is_available=False,
-            rented_by_id=bike.rented_by_id,
-        ).update(
-            is_available=True,
-            rented_by=None,
-            updated_at=timezone.now(),
-        )
-
-        if updated == 0:
+        except (BikeNotRentedError, BikeStateChangedError) as error:
             return Response(
-                {"detail": "Bike state has changed."},
+                {"detail": str(error)},
                 status=status.HTTP_409_CONFLICT,
             )
-
-        bike.refresh_from_db()
 
         return Response(
             self.get_serializer(bike).data,
