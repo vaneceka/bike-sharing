@@ -5,6 +5,15 @@ from rest_framework.response import Response
 from .models import Bike
 from .serializers import BikeSerializer
 
+from .services import (
+    rent_bike,
+    return_bike,
+    BikeAlreadyRentedError,
+    RentalLimitReachedError,
+    BikeNotRentedError,
+    BikeReturnForbiddenError,
+    BikeStateChangedError,
+)
 
 class BikeListCreate(generics.ListCreateAPIView):
     queryset = Bike.objects.all()
@@ -33,3 +42,69 @@ class BikeDelete(generics.DestroyAPIView):
             )
 
         return super().destroy(request, *args, **kwargs)
+
+
+
+
+class BikeRent(generics.GenericAPIView):
+    queryset = Bike.objects.all()
+    serializer_class = BikeSerializer
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        if request.data != {}:
+            return Response(
+                {"detail": "Request body must be empty."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        bike = self.get_object()
+
+        try:
+            bike = rent_bike(bike, request.user)
+
+        except (BikeAlreadyRentedError, RentalLimitReachedError) as error:
+            return Response(
+                {"detail": str(error)},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            self.get_serializer(bike).data,
+            status=status.HTTP_200_OK,
+        )
+
+
+class BikeReturn(generics.GenericAPIView):
+    queryset = Bike.objects.all()
+    serializer_class = BikeSerializer
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        if request.data != {}:
+            return Response(
+                {"detail": "Request body must be empty."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        bike = self.get_object()
+
+        try:
+            bike = return_bike(bike, request.user)
+
+        except BikeReturnForbiddenError as error:
+            return Response(
+                {"detail": str(error)},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        except (BikeNotRentedError, BikeStateChangedError) as error:
+            return Response(
+                {"detail": str(error)},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        return Response(
+            self.get_serializer(bike).data,
+            status=status.HTTP_200_OK,
+        )
