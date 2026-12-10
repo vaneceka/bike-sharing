@@ -8,11 +8,13 @@ from .serializers import BikeSerializer
 from .services import (
     rent_bike,
     return_bike,
+    delete_bike,
     BikeAlreadyRentedError,
     RentalLimitReachedError,
     BikeNotRentedError,
     BikeReturnForbiddenError,
     BikeStateChangedError,
+    BikeDeletionForbiddenError,
 )
 
 class BikeListCreate(generics.ListCreateAPIView):
@@ -31,20 +33,18 @@ class BikeDelete(generics.DestroyAPIView):
     serializer_class = BikeSerializer
     permission_classes = [IsAdminUser]
 
-    # Override the default destroy method to check bike availability before deletion
     def destroy(self, request, *args, **kwargs):
         bike = self.get_object()
 
-        if not bike.is_available:
+        try:
+            delete_bike(bike)
+        except BikeDeletionForbiddenError as error:
             return Response(
-                {"detail": "Cannot delete a rented bike."},
+                {"detail": str(error)},
                 status=status.HTTP_409_CONFLICT,
             )
 
-        return super().destroy(request, *args, **kwargs)
-
-
-
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 class BikeRent(generics.GenericAPIView):
     queryset = Bike.objects.all()

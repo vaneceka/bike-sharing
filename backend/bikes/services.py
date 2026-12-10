@@ -27,6 +27,9 @@ class BikeReturnForbiddenError(Exception):
 class BikeStateChangedError(Exception):
     pass
 
+class BikeDeletionForbiddenError(Exception):
+    pass
+
 
 def rent_bike(bike, user):
     rented_bikes = Bike.objects.filter(
@@ -93,3 +96,15 @@ def return_bike(bike, user):
     bike.refresh_from_db()
 
     return bike
+
+def delete_bike(bike: Bike) -> None:
+    deleted, _ = Bike.objects.filter(
+        pk=bike.pk,
+        is_available=True,
+        rented_by__isnull=True,
+    ).delete()
+
+    if deleted == 0:
+        raise BikeDeletionForbiddenError(
+            "Cannot delete a rented or missing bike."
+        )
