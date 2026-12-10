@@ -18,6 +18,26 @@ poetry run python manage.py runserver
 - Poetry creates the virtual environment in `backend/.venv`. Select it as interpreter in your IDE
 - When creating the superuser, don't use `admin` as username and use a generated password
 
+### Local demo data
+
+From the project root, run:
+
+```bash
+cd backend
+poetry run python manage.py migrate
+poetry run python manage.py seed_demo
+```
+
+It creates two available bikes and one bike rented by the demo customer.
+
+| Username | Password | Role |
+|----------|----------|------|
+| `customer` | `customer` | Customer |
+| `staff` | `staff` | Staff |
+
+These credentials are for local development. Rerunning the command restores
+the documented passwords for both demo accounts and preserves bike states.
+
 ## Project Structure
 
 - `bikesharing_api/` - project config 
