@@ -79,7 +79,7 @@ curl http://127.0.0.1:8000/api/v1/auth/user/ -H "Authorization: Token YOUR-TOKEN
 | `/api/v1/auth/registration/` | POST | Create a new account (returns a token) |
 | `/api/v1/auth/login/` | POST | Log in with username and password (returns a token) |
 | `/api/v1/auth/logout/` | POST | Log out and delete the token |
-| `/api/v1/auth/user/` | GET | Show the logged-in user |
+| `/api/v1/auth/user/` | GET, PATCH | Show the logged-in user (incl. read-only `is_staff`) / update own name |
 | `/api/v1/auth/password/change/` | POST | Change the password (logged in) |
 | `/api/v1/auth/password/reset/` | POST | Request a password reset email |
 | `/api/v1/auth/password/reset/confirm/` | POST | Set a new password with the reset link data |

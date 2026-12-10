@@ -84,6 +84,10 @@ REST_FRAMEWORK = {
     'DEFAULT_SCHEMA_CLASS': 'rest_framework.schemas.openapi.AutoSchema',
 }
 
+REST_AUTH = {
+    'USER_DETAILS_SERIALIZER': 'bikesharing_api.serializers.UserDetailsWithStaffSerializer',
+}
+
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
