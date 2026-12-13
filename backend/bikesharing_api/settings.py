@@ -85,6 +85,7 @@ REST_FRAMEWORK = {
 }
 
 REST_AUTH = {
+    'REGISTER_SERIALIZER': 'bikesharing_api.serializers.RegisterWithNameSerializer',
     'USER_DETAILS_SERIALIZER': 'bikesharing_api.serializers.UserDetailsWithStaffSerializer',
 }
 
