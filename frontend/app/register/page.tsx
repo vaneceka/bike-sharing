@@ -38,8 +38,10 @@ export default function RegisterPage() {
       const { key } = await apiFetch<{ key: string }>("/auth/registration/", {
         method: "POST", // POST sends the data in the request body, never in the URL
         token: null, // the user has no token yet, so the call must be anonymous
-        // JSON body with the four fields that the Django registration endpoint expects
+        // JSON body with the six fields that the Django registration endpoint expects
         body: {
+          first_name: String(data.get("first_name") ?? "").trim(), // first name, without spaces around it
+          last_name: String(data.get("last_name") ?? "").trim(), // last name, without spaces around it
           username: String(data.get("username") ?? "").trim(), // remove spaces typed by mistake around the username
           email: String(data.get("email") ?? "").trim(), // the backend requires an email; spaces around it are removed
           // trim cannot be used on passwords because blank spaces maybe are wanted features
@@ -93,6 +95,36 @@ export default function RegisterPage() {
               {field}: {messages.join(" ")}
             </p>
           ))}
+
+          {/* fieldset groups the first name label with its input */}
+          <fieldset className="fieldset">
+            {/* visible label of the input */}
+            <legend className="fieldset-legend">First name</legend>
+            {/* text box where the user types the first name */}
+            <input
+              type="text" // normal text input
+              name="first_name" // the name that FormData uses to read the value
+              className="input w-full" // daisyUI input style, as wide as the card
+              autoComplete="given-name" // lets the browser suggest the user's first name
+              maxLength={150} // VARCHAR limits of auth_user in Django
+              required // we ask the name at sign-up, so the browser blocks the submit if the field is empty
+            />
+          </fieldset>
+
+          {/* fieldset groups the last name label with its input */}
+          <fieldset className="fieldset">
+            {/* visible label of the input */}
+            <legend className="fieldset-legend">Last name</legend>
+            {/* text box where the user types the last name */}
+            <input
+              type="text" // normal text input
+              name="last_name" // the name that FormData uses to read the value
+              className="input w-full" // daisyUI input style, as wide as the card
+              autoComplete="family-name" // lets the browser suggest the user's last name
+              maxLength={150} // VARCHAR limits of auth_user in Django
+              required // we ask the name at sign-up, so the browser blocks the submit if the field is empty
+            />
+          </fieldset>
 
           {/* fieldset groups one label with its input (daisyUI style) */}
           <fieldset className="fieldset">
