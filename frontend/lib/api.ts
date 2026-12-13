@@ -49,7 +49,7 @@ export class ApiError extends Error {
 
 // 
 type Options = {
-    method?: "GET" | "POST" | "DELETE";
+    method?: "GET" | "POST" | "PATCH" | "DELETE"; // HTTP methods that apiFetch accepts; PATCH was added to update the user's name (PATCH /auth/user/)
     body?: Record<string, string>;
     token?: string | null;
 };

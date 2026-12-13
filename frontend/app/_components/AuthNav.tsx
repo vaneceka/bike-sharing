@@ -42,9 +42,25 @@ export default function AuthNav() {
           <Link href="/login">Login</Link>
         </li>
       )}
+      {/* show Register only to guests (session === null): a logged-in user already has an account */}
+      {session === null && (
+        // every entry of the daisyUI menu must be inside an <li>
+        <li>
+          {/* link to the registration page; Link changes page without a full reload */}
+          <Link href="/register">Register</Link>
+        </li>
+      )}
       {session && (
         <li>
           <Link href="/rentals">Rentals</Link>
+        </li>
+      )}
+      {/* show Account only to logged-in users: the page needs a session to work */}
+      {session && (
+        // every entry of the daisyUI menu must be inside an <li>
+        <li>
+          {/* link to the account page, where the user changes name and password */}
+          <Link href="/account">Account</Link>
         </li>
       )}
       {session?.user.is_staff && (
