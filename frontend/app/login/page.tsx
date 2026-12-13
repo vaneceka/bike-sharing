@@ -59,9 +59,10 @@ export default function LoginPage() {
           ? "Invalid username or password." //blocks user enumeration 
           : errorMessage(err),
       );
-      const password = form.elements.namedItem("password");
+    } finally { // runs in both cases, success and error, so the cleanup below always happens
+      // also on success: after router.replace Next.js keeps this page hidden in the DOM
+      const password = form.elements.namedItem("password"); // find the password input inside the form by its name
       if (password instanceof HTMLInputElement) password.value = ""; // empty the password input value in DOM
-    } finally {
       setPending(false);
     }
   }
