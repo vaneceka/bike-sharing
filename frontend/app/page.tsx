@@ -4,9 +4,6 @@ import Link from "next/link";
 import RentalPanel from "@/app/_components/RentalPanel";
 import { useUser } from "@/lib/auth";
 
-const DJANGO_ADMIN_URL =
-  process.env.NEXT_PUBLIC_DJANGO_ADMIN_URL ?? "http://127.0.0.1:8000/admin-uC45f5/";
-
 export default function Home() {
   const user = useUser();
 
@@ -40,13 +37,6 @@ export default function Home() {
 
   return (
     <main className="flex-1">
-      {user.is_staff && (
-        <div className="w-full max-w-4xl mx-auto px-4 pt-4 flex justify-end">
-          <a href={DJANGO_ADMIN_URL} className="btn">
-            Django admin
-          </a>
-        </div>
-      )}
       <RentalPanel />
     </main>
   );

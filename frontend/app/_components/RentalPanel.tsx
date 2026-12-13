@@ -144,13 +144,14 @@ export default function RentalPanel() {
               <th>Code</th>
               <th>Location</th>
               <th>Status</th>
+              {isStaff && <th>Rented by</th>}
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
             {bikes.length === 0 && (
               <tr>
-                <td colSpan={4} className="text-center text-base-content/60">
+                <td colSpan={isStaff ? 5 : 4} className="text-center text-base-content/60">
                   No bikes to show yet.
                 </td>
               </tr>
@@ -173,10 +174,12 @@ export default function RentalPanel() {
                           ? "Rented by you"
                           : "Rented"}
                     </span>
-                    {isStaff && bike.rented_by != null && (
-                      <span className="ml-2 text-sm">{bike.rented_by}</span>
-                    )}
                   </td>
+                  {isStaff && (
+                    <td className="max-w-56 wrap-anywhere">
+                      {bike.rented_by_name ?? <span className="text-base-content/40">—</span>}
+                    </td>
+                  )}
                   
                   <td className="flex gap-2">
                     

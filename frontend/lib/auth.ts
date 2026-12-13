@@ -3,7 +3,7 @@
 import { useMemo, useSyncExternalStore } from "react";
 import type { CurrentUser } from "@/lib/api"; // best to use import type because we can mitigate runtime cycle between auth.ts and api.ts
 
-export type User = { token: string; user: CurrentUser };
+export type Session = { token: string; user: CurrentUser };
 
 const STORAGE_KEY = "session"; // using sessionStorage instead of localStorage limits the token's lifetime to a single tab of the browser
 const CHANGE_EVENT = "session-change"; // standard event "storage" of browser happens only between different tabs 
@@ -45,6 +45,8 @@ function parse(raw: string | null): Session | null {
       typeof v.user?.pk === "number" &&
       // django json
       typeof v.user?.username === "string" &&
+      (v.user.first_name === undefined || typeof v.user.first_name === "string") &&
+      (v.user.last_name === undefined || typeof v.user.last_name === "string") &&
       // django json
       typeof v.user?.is_staff === "boolean";
     return ok ? (v as Session) : null;

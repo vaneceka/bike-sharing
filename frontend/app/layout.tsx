@@ -32,12 +32,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <header>
           <div className="navbar bg-base-100 shadow-sm">
-            <div className="navbar-start">
+            <div className="shrink-0">
               <Link href="/">
                 <Image src="/logo.png" alt="logo" width={100} height={30} />
               </Link>
             </div>
-            <div className="navbar-end">
+            <div className="flex min-w-0 flex-1 justify-end">
               <AuthNav />
             </div>
           </div>

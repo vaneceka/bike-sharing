@@ -20,6 +20,24 @@ def test_get_bikes(api_client, user, bike):
     assert response.data[0]["code"] == bike.code
 
 
+def test_only_staff_see_renter_name(api_client, user, admin, bike):
+    api_client.force_authenticate(user=admin)
+    url = reverse("bike-list")
+    assert api_client.get(url).data[0]["rented_by_name"] is None
+
+    bike.rented_by = user
+    bike.is_available = False
+    bike.save()
+    assert api_client.get(url).data[0]["rented_by_name"] == user.username
+
+    user.first_name, user.last_name = "Pepík", "Vomáčka"
+    user.save()
+    assert api_client.get(url).data[0]["rented_by_name"] == "Pepík Vomáčka"
+
+    api_client.force_authenticate(user=user)
+    assert "rented_by_name" not in api_client.get(url).data[0]
+
+
 def test_get_bikes_unauthenticated(api_client):
     response = api_client.get(reverse("bike-list"))
 

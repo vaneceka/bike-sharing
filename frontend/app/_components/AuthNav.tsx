@@ -7,6 +7,9 @@ import { apiFetch, type CurrentUser } from "@/lib/api";
 import { clearSession, getToken, saveSession, useSession } from "@/lib/auth";
 
 
+const DJANGO_ADMIN_URL =
+  process.env.NEXT_PUBLIC_DJANGO_ADMIN_URL ?? "http://127.0.0.1:8000/admin-uC45f5/";
+
 export default function AuthNav() {
   const session = useSession();
   const router = useRouter();
@@ -33,20 +36,35 @@ export default function AuthNav() {
   }
 
   return (
-    <ul className="menu menu-horizontal px-1">
+    <ul className="menu menu-horizontal items-center px-1">
       {session === null && (
         <li>
           <Link href="/login">Login</Link>
         </li>
       )}
-      <li>
-        <Link href="/rentals">Rentals</Link>
-      </li>
+      {session && (
+        <li>
+          <Link href="/rentals">Rentals</Link>
+        </li>
+      )}
+      {session?.user.is_staff && (
+        <li>
+          <a href={DJANGO_ADMIN_URL}>Django admin</a>
+        </li>
+      )}
       {session && (
         <li>
           <button type="button" onClick={logout}>
             Logout
           </button>
+        </li>
+      )}
+      {session && (
+        <li className="menu-title self-center border-l border-base-content/15 text-left leading-tight text-base-content">
+          <bdi>{[session.user.first_name, session.user.last_name].join(" ").trim() || session.user.username}</bdi>
+          <small className="font-normal text-base-content/70">
+            {session.user.is_staff ? "Staff" : "Customer"}
+          </small>
         </li>
       )}
     </ul>

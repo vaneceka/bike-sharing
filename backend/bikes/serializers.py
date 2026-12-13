@@ -40,3 +40,16 @@ class BikeSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(errors)
 
         return super().to_internal_value(data)
+
+
+class StaffBikeSerializer(BikeSerializer):
+    rented_by_name = serializers.SerializerMethodField()
+
+    class Meta(BikeSerializer.Meta):
+        fields = (*BikeSerializer.Meta.fields, "rented_by_name")
+
+    def get_rented_by_name(self, bike: Bike) -> str | None:
+        renter = bike.rented_by
+        if renter is None:
+            return None
+        return renter.get_full_name() or renter.get_username()

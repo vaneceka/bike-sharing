@@ -4,6 +4,8 @@ import { clearSession, getToken } from "@/lib/auth";
 export type CurrentUser = {
     pk: number;
     username: string;
+    first_name?: string;
+    last_name?: string;
     is_staff: boolean;
 }; 
 
@@ -12,8 +14,9 @@ export type Bike = {
     code: string;
     location: string;
     is_available: boolean;
-    rended_by_me?: boolean;
+    rented_by_me?: boolean;
     rented_by?: string | number | null;
+    rented_by_name?: string | null;
     updated_at: string;
 };
 

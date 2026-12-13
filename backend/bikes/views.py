@@ -3,7 +3,7 @@ from rest_framework.permissions import IsAuthenticated, IsAdminUser
 from rest_framework.response import Response
 
 from .models import Bike
-from .serializers import BikeSerializer
+from .serializers import BikeSerializer, StaffBikeSerializer
 
 from .services import (
     rent_bike,
@@ -20,6 +20,17 @@ from .services import (
 class BikeListCreate(generics.ListCreateAPIView):
     queryset = Bike.objects.all()
     serializer_class = BikeSerializer
+
+    def get_serializer_class(self):
+        if self.request.method == "GET" and self.request.user.is_staff:
+            return StaffBikeSerializer
+        return BikeSerializer
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if self.request.user.is_staff:
+            return queryset.select_related("rented_by")
+        return queryset
 
     def get_permissions(self):
         if self.request.method == "POST":
