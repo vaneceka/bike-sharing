@@ -427,3 +427,33 @@ def test_main_runs_the_app(monkeypatch):
     monkeypatch.delenv("BIKESHARING_API_URL", raising=False)
     app_module.main()
     assert ran == [True]
+
+async def test_register(app, fake_api):
+    async with app.run_test() as pilot:
+        await pilot.click("#register")
+        screen = app.screen
+        for key, value in {
+            "first_name": "Adam", "last_name": "Novák", "username": "rider",
+            "email": "rider@example.com", "password1": "Example123!",
+            "password2": "different",
+        }.items():
+            screen.query_one("#" + key, Input).value = value
+        screen.query_one("#submit", Button).press()
+        await pilot.pause()
+        # Mismatched passwords should be rejected before contacting the API.
+        assert not fake_api.requests
+        assert not screen.query_one("#password1", Input).value
+        for key in ("password1", "password2"):
+            screen.query_one("#" + key, Input).value = "Example123!"
+        screen.query_one("#password2", Input).focus()
+        await pilot.press("enter")
+        await wait_for(pilot, lambda: isinstance(app.screen, BikesScreen) and app.screen.bikes)
+        assert app.user.username == "rider"
+        assert not app.user.is_staff
+
+
+async def test_cancel_registration(app):
+    async with app.run_test() as pilot:
+        await pilot.click("#register")
+        await pilot.press("escape")
+        await wait_for(pilot, lambda: isinstance(app.screen, LoginScreen))

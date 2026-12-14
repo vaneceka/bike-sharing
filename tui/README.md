@@ -23,6 +23,12 @@ BIKESHARING_API_URL=https://bikes.example.com/api/v1 poetry run python app.py
 
 Plain `http://` is only accepted for `localhost` / `127.0.0.1`, so credentials are never sent unencrypted to a remote host.
 
+## Registration
+
+Choose **Register** on the login screen. Enter your first and last name,
+username, email and password twice. Press Enter in the last field to create
+your account and open the bike list. Escape returns to login.
+
 ## Keys
 
 | Key | Action | Who |

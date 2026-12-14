@@ -161,9 +161,29 @@ class ApiClient:
             "auth/login/",
             json={"username": username, "password": password},
         )
+        return await self._start_session(response)
+
+    async def register(
+        self, *, username: str, email: str, first_name: str, last_name: str,
+        password1: str, password2: str,
+    ) -> User:
+        # Registration must not send a previous user's token.
+        self.token = None
+        response = await self._request("POST", "auth/registration/", json={
+            "username": username, "email": email,
+            "first_name": first_name, "last_name": last_name,
+            "password1": password1, "password2": password2,
+        })
+        try:
+            return await self._start_session(response)
+        except ApiError as error:
+            raise ApiError("Account created. Go back and log in.") from error
+
+    async def _start_session(self, response: httpx.Response) -> User:
+        # Login and registration both return a token used to fetch the profile.
         key = response.json().get("key")
         if not key:
-            raise ApiError("Login response did not contain a token.")
+            raise ApiError("Authentication response did not contain a token.")
 
         self.token = key
         try:

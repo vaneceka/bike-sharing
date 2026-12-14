@@ -3,6 +3,7 @@
 Screens
 -------
 LoginScreen   username / password -> token
+RegisterScreen  create an account and sign in
 BikesScreen   table of bikes with rent / return / add / delete actions
 AddBikeScreen modal form to create a bike (staff only)
 ConfirmScreen modal yes/no question (used before deleting)
@@ -19,7 +20,7 @@ import os
 from rich.text import Text
 from textual.app import App, ComposeResult
 from textual.binding import Binding
-from textual.containers import Horizontal, Vertical
+from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen, Screen
 from textual.widgets import Button, DataTable, Footer, Header, Input, Label
 
@@ -49,6 +50,7 @@ class LoginScreen(Screen):
             yield Input(placeholder="Username", id="username")
             yield Input(placeholder="Password", password=True, id="password")
             yield Button("Log in", id="login", variant="primary")
+            yield Button("Register", id="register")
             yield Label(self.notice, id="login-error")
         yield Footer()
 
@@ -66,7 +68,9 @@ class LoginScreen(Screen):
             await self.do_login()
 
     async def on_button_pressed(self, event: Button.Pressed) -> None:
-        if event.button.id == "login":
+        if event.button.id == "register":
+            self.app.switch_screen(RegisterScreen())
+        elif event.button.id == "login":
             await self.do_login()
 
     async def do_login(self) -> None:
@@ -88,6 +92,80 @@ class LoginScreen(Screen):
 
         self.app.user = user
         self.app.switch_screen(BikesScreen())
+
+
+class RegisterScreen(Screen):
+    BINDINGS = [("escape", "back", "Back to login")]
+    DEFAULT_CSS = """
+    RegisterScreen { align: center middle; }
+    #register-box {
+        width: 54; max-width: 100%; height: auto; max-height: 100%;
+        border: round $primary; padding: 0 2;
+    }
+    #register-box Horizontal { height: 3; }
+    #register-box Button { width: 1fr; min-width: 0; }
+    #register-error { color: $error; height: auto; }
+    """
+
+    def compose(self) -> ComposeResult:
+        yield Header()
+        with VerticalScroll(id="register-box"):
+            yield Label("Create an account")
+            yield Input(placeholder="First name", id="first_name", max_length=150)
+            yield Input(placeholder="Last name", id="last_name", max_length=150)
+            yield Input(placeholder="Username", id="username", max_length=150)
+            yield Input(placeholder="Email", id="email", max_length=254)
+            yield Input(placeholder="Password", password=True, id="password1")
+            yield Input(placeholder="Repeat password", password=True, id="password2")
+            yield Label("", id="register-error")
+            with Horizontal():
+                yield Button("Back", id="back")
+                yield Button("Register", id="submit", variant="primary")
+        yield Footer()
+
+    def action_back(self) -> None:
+        self.app.switch_screen(LoginScreen())
+
+    async def on_input_submitted(self, event: Input.Submitted) -> None:
+        # Enter moves to the next field or submits the form from the last field.
+        if event.input.id == "password2":
+            await self.register()
+        else:
+            self.focus_next()
+
+    async def on_button_pressed(self, event: Button.Pressed) -> None:
+        # Back returns to login. Register submits the form.
+        if event.button.id == "back":
+            self.action_back()
+        elif event.button.id == "submit":
+            await self.register()
+
+    async def register(self) -> None:
+        # Input IDs match the API fields. Spaces in passwords must be preserved.
+        fields = {}
+        for field in self.query(Input):
+            if field.password:
+                fields[field.id] = field.value
+            else:
+                fields[field.id] = field.value.strip()
+        error_label = self.query_one("#register-error", Label)
+        if not all(fields.values()):
+            error_label.update("Fill in all fields.")
+        elif fields["password1"] != fields["password2"]:
+            error_label.update("Passwords do not match.")
+        else:
+            try:
+                self.app.user = await self.app.client.register(**fields)
+            except ApiError as error:
+                error_label.update(Text(str(error)))
+            else:
+                self.app.switch_screen(BikesScreen())
+                return
+        # Keep the other fields so the user only needs to retype passwords.
+        for field in self.query(Input):
+            if field.password:
+                field.value = ""
+        error_label.call_after_refresh(error_label.scroll_visible)
 
 
 class AddBikeScreen(ModalScreen):

@@ -79,6 +79,17 @@ class FakeApi:
                 403, json={"detail": "CSRF Failed: CSRF token missing."}
             )
 
+        if path == "/auth/registration/":
+            assert request.method == "POST"
+            assert "Authorization" not in request.headers
+            name = body["username"]
+            if name in self.users:
+                return httpx.Response(400, json={"username": ["Already taken."]})
+            # New accounts start without staff privileges.
+            self.users[name] = (body["password1"], len(self.users) + 1, False)
+            self.tokens["new-token"] = name
+            return httpx.Response(201, json={"key": "new-token"})
+
         if path == "/auth/login/":
             entry = self.users.get((body or {}).get("username"))
             if entry is None or entry[0] != body.get("password"):
