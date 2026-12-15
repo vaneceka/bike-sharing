@@ -41,7 +41,7 @@ def test_only_staff_see_renter_name(api_client, user, admin, bike):
 def test_get_bikes_unauthenticated(api_client):
     response = api_client.get(reverse("bike-list"))
 
-    assert response.status_code == status.HTTP_403_FORBIDDEN
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 # POST tests
@@ -91,5 +91,5 @@ def test_create_bike_unauthenticated(api_client):
         format="json",
     )
 
-    assert response.status_code == status.HTTP_403_FORBIDDEN
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
     assert Bike.objects.count() == 0

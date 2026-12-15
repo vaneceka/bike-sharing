@@ -64,7 +64,7 @@ def test_rent_bike_unauthenticated(api_client, bike):
         reverse("bike-rent", kwargs={"pk": bike.pk})
     )
 
-    assert response.status_code == status.HTTP_403_FORBIDDEN
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
 
     bike.refresh_from_db()
 

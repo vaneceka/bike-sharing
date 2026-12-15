@@ -50,7 +50,7 @@ def test_delete_bike_unauthenticated(api_client, bike):
         reverse("bike-delete", kwargs={"pk": bike.pk})
     )
 
-    assert response.status_code == status.HTTP_403_FORBIDDEN
+    assert response.status_code == status.HTTP_401_UNAUTHORIZED
     assert Bike.objects.filter(pk=bike.pk).exists()
 
 
